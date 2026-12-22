@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Abo Sadeq</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Abo Sadeq">
+<meta name="claude:search" content="محوّل بين الدولار والليرة السورية الجديدة والقديمة. تكتب المبلغ في أي خانة فتظهر القيمتان الأخريان، مع سعر صرف قابل للتعديل.">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#38383b;--card:#48484c;--ink:#f2f2f2;--mute:#cfcfd2;--line:#67676c;--accent:#c4c4c4;--on:#222;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Alexandria,Tahoma,sans-serif}
+main{max-width:440px;margin:auto;padding:24px 16px}
+header{text-align:center;margin-bottom:24px;color:var(--mute);font-size:.9rem}
+h1{font-size:2.4rem;font-weight:600;margin:0;background:linear-gradient(180deg,#fff,#8c8c8c);-webkit-background-clip:text;background-clip:text;color:transparent}
+label{display:block;position:relative;background:linear-gradient(145deg,#535358,var(--card));border:1px solid var(--line);border-radius:24px;padding:14px 20px;margin-bottom:14px;box-shadow:0 10px 24px #0003;transition:border-color .2s,box-shadow .2s}
+label:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px #c4c4c433,0 10px 24px #0003}
+label[data-s]{padding-left:84px}
+label[data-s]::after{content:attr(data-s);position:absolute;left:14px;top:50%;transform:translateY(-50%);width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(145deg,#eef1f7,#8c8c8c);color:var(--on);font-weight:800}
+label span{font-size:.85rem;color:var(--mute)}
+input{width:100%;border:0;background:none;color:var(--ink);font:600 1.7rem Alexandria,Tahoma,sans-serif;direction:ltr;text-align:right;outline:0;padding:4px 0}
+h2{font-size:1rem;margin:24px 0 8px}
+.tabs{display:flex;gap:8px;margin-bottom:10px}
+button{flex:1;font:600 .9rem Alexandria,Tahoma,sans-serif;padding:12px;border-radius:999px;border:1px solid var(--accent);background:none;color:var(--ink);cursor:pointer}
+button[aria-pressed="true"]{background:var(--accent);color:var(--on)}
+p{font-size:.8rem;color:var(--mute);line-height:1.8}
+footer{text-align:center;margin-top:28px;font-size:1.3rem;font-weight:600;color:var(--accent)}
+.rate{width:190px;margin-top:4px}
+main{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center}
+.rate label{padding:8px 14px;border-radius:14px;margin:0}
+.rate span{font-size:.72rem}
+.rate input{font-size:1rem}
+</style>
+</head>
+<body>
+<main>
+<label data-s="$"><span>دولار أمريكي</span><input id="usd" inputmode="decimal" placeholder="0"></label>
+<label data-s="جديد"><span>ليرة سورية جديدة</span><input id="new" inputmode="decimal" placeholder="0"></label>
+<label data-s="قديم"><span>ليرة سورية قديمة</span><input id="old" inputmode="decimal" placeholder="0"></label>
+<div class="rate"><label><span>✎ سعر الصرف (ليرة قديمة)</span><input id="rate" inputmode="decimal" value="15,000"></label></div>
+<footer dir="ltr">Abo Sadeq</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let last='usd';
+try{const s=localStorage.getItem('rateOld');if(s)$('rate').value=s}catch(e){}
+const parse=s=>parseFloat(s.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫]/g,'.').replace(/[,٬\s]/g,''));
+const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:2});
+function calc(){
+  const r=parse($('rate').value)/100, v=parse($(last).value);
+  const ok=r>0&&isFinite(v);
+  const nw=last==='usd'?v*r:last==='new'?v:v/100;
+  const out={usd:nw/r,new:nw,old:nw*100};
+  for(const k in out) if(k!==last) $(k).value=ok?fmt(out[k]):'';
+}
+function group(el){
+  const clean=s=>s.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g,'.').replace(/[^0-9.]/g,'');
+  const before=clean(el.value.slice(0,el.selectionStart)).length;
+  const [i,...d]=clean(el.value).split('.');
+  el.value=i.replace(/\B(?=(\d{3})+(?!\d))/g,',')+(d.length?'.'+d.join(''):'');
+  let pos=0;
+  for(let n=0;n<before&&pos<el.value.length;pos++) if(el.value[pos]!==',') n++;
+  el.setSelectionRange(pos,pos);
+}
+for(const k of ['usd','new','old']) $(k).addEventListener('input',()=>{group($(k));last=k;calc()});
+$('rate').addEventListener('input',()=>{group($('rate'));try{localStorage.setItem('rateOld',$('rate').value)}catch(e){};calc()});
+</script>
+</body>
+</html>
